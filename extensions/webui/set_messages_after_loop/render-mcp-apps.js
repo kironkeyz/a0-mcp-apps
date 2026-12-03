@@ -1,4 +1,4 @@
-import { mountMcpApps } from "/plugins/mcp_apps/webui/host.js?v=1";
+import { mountMcpApps } from "/plugins/mcp_apps/webui/host.js?v=2";
 
 export default function renderMcpApps(batch) {
   if (!batch || !Array.isArray(batch.results) || batch.results.length === 0) {

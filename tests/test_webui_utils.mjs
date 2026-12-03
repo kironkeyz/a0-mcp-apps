@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import {
   buildExcalidrawFrames,
@@ -8,6 +9,7 @@ import {
   isLookupApp,
   isSafeHttpUrl,
   partitionTurnApps,
+  triggerDownload,
 } from "../webui/mcp-apps-utils.js";
 
 test("buildSandboxAttribute excludes allow-same-origin and escape-sandbox", () => {
@@ -72,4 +74,48 @@ test("buildHostContext includes theme, dimensions, and CSS style variables", () 
   assert.equal(ctx.containerDimensions.width, 640);
   assert.equal(ctx.containerDimensions.maxHeight, 700);
   assert.ok(ctx.styles.variables["--color-background-primary"]);
+});
+
+test("bridge-rpc does not advertise unsupported updateModelContext capability", () => {
+  const src = fs.readFileSync(new URL("../webui/bridge-rpc.js", import.meta.url), "utf8");
+  assert.ok(!src.includes("updateModelContext"));
+  assert.ok(!src.includes("ui/update-model-context"));
+});
+
+test("triggerDownload handles SEP-1865 contents array (text and base64 blob) and legacy payloads", () => {
+  const downloaded = [];
+  const origDoc = globalThis.document;
+  const origCreate = URL.createObjectURL;
+  const origRevoke = URL.revokeObjectURL;
+  globalThis.document = {
+    createElement: () => ({
+      click() { downloaded.push({ download: this.download, href: this.href }); },
+      remove() {},
+    }),
+    body: { append() {} },
+  };
+  URL.createObjectURL = blob => `blob:test/${blob.type}/${blob.size}`;
+  URL.revokeObjectURL = () => {};
+  try {
+    assert.equal(
+      triggerDownload({
+        contents: [
+          { type: "resource", resource: { uri: "file:///diagram.svg", mimeType: "image/svg+xml", text: "<svg/>" } },
+          { type: "resource", resource: { uri: "file:///chart.png", mimeType: "image/png", blob: Buffer.from("PNGDATA").toString("base64") } },
+        ],
+      }),
+      true
+    );
+    assert.deepEqual(
+      downloaded.map(d => d.download),
+      ["diagram.svg", "chart.png"]
+    );
+    assert.equal(triggerDownload({ filename: "legacy.csv", mimeType: "text/csv", content: "a,b\n1,2" }), true);
+    assert.equal(downloaded[2].download, "legacy.csv");
+    assert.equal(triggerDownload({}), false);
+  } finally {
+    globalThis.document = origDoc;
+    URL.createObjectURL = origCreate;
+    URL.revokeObjectURL = origRevoke;
+  }
 });

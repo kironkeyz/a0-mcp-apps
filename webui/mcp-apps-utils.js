@@ -194,35 +194,68 @@ export function postJsonRpc(iframe, payload) {
   }
 }
 
+function _extractDownloadItems(params) {
+  if (Array.isArray(params?.contents) && params.contents.length > 0) {
+    const items = [];
+    for (const entry of params.contents) {
+      const res = entry?.resource && typeof entry.resource === "object" ? entry.resource : entry;
+      if (!res || typeof res !== "object") continue;
+      const uri = String(res.uri || "");
+      const uriLeaf = uri ? uri.split("/").pop()?.split("?")[0] || "" : "";
+      const name = String(res.filename || res.name || uriLeaf || "download.txt");
+      const mimeType = String(res.mimeType || "application/octet-stream");
+      if (typeof res.blob === "string") {
+        items.push({ name, mimeType, rawContent: res.blob, isBase64: true });
+      } else if (typeof res.text === "string") {
+        items.push({ name, mimeType, rawContent: res.text, isBase64: false });
+      }
+    }
+    return items;
+  }
+
+  const rawContent = params?.content ?? params?.data;
+  if (typeof rawContent !== "string") return [];
+  return [
+    {
+      name: String(params?.filename || params?.name || "download.txt"),
+      mimeType: String(params?.mimeType || "application/octet-stream"),
+      rawContent,
+      isBase64: params?.encoding === "base64",
+    },
+  ];
+}
+
 export function triggerDownload(params) {
   if (typeof document === "undefined" || typeof Blob === "undefined") return false;
-  const rawName = String(params?.filename || params?.name || "download.txt");
-  const safeName = rawName.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").trim() || "download.txt";
-  const mimeType = String(params?.mimeType || "application/octet-stream");
-  const rawContent = params?.content ?? params?.data ?? "";
-  if (typeof rawContent !== "string") return false;
+  const items = _extractDownloadItems(params || {});
+  if (!items.length) return false;
 
-  try {
-    let blob;
-    if (params?.encoding === "base64") {
-      const binary = atob(rawContent);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-      blob = new Blob([bytes], { type: mimeType });
-    } else {
-      blob = new Blob([rawContent], { type: mimeType });
+  let downloaded = 0;
+  for (const item of items) {
+    const safeName = item.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_").trim() || "download.txt";
+    try {
+      let blob;
+      if (item.isBase64) {
+        const binary = atob(item.rawContent);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        blob = new Blob([bytes], { type: item.mimeType });
+      } else {
+        blob = new Blob([item.rawContent], { type: item.mimeType });
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = safeName;
+      link.rel = "noopener";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloaded += 1;
+    } catch {
+      // Skip malformed item
     }
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = safeName;
-    link.rel = "noopener";
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    return true;
-  } catch {
-    return false;
   }
+  return downloaded > 0;
 }

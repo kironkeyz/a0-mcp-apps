@@ -8,7 +8,7 @@ import {
   isSafeHttpUrl,
   postJsonRpc,
   triggerDownload,
-} from "./mcp-apps-utils.js?v=1";
+} from "./mcp-apps-utils.js?v=2";
 
 let fullscreenCount = 0;
 
@@ -234,7 +234,6 @@ export function attachBridge(cardEl, iframe, app, contextId, options = {}) {
           ...(uiConfig.allow_popups !== false ? { openLinks: {} } : {}),
           serverTools: {},
           ...(allowAppMessages ? { message: {} } : {}),
-          updateModelContext: {},
           ...(uiConfig.allow_downloads !== false ? { downloadFile: {} } : {}),
         },
         hostContext: buildHostContext(displayMode, rect, uiConfig),
@@ -270,7 +269,6 @@ export function attachBridge(cardEl, iframe, app, contextId, options = {}) {
       }
       replyResult(id, triggerDownload(params || {}) ? {} : { isError: true });
     },
-    "ui/update-model-context": id => replyResult(id, {}),
     "notifications/message": () => {},
     "ui/message": handleUiMessage,
     "tools/call": handleToolsCall,

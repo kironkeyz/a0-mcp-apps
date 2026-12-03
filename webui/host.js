@@ -1,6 +1,6 @@
 import { callJsonApi } from "/js/api.js";
 import { store as chats } from "/components/sidebar/chats/chats-store.js";
-import { attachBridge } from "./bridge-rpc.js?v=1";
+import { attachBridge } from "./bridge-rpc.js?v=2";
 import {
   API_ENDPOINT,
   COMPACT_INITIAL_HEIGHT,
@@ -9,11 +9,11 @@ import {
   buildSandboxAttribute,
   isLookupApp,
   partitionTurnApps,
-} from "./mcp-apps-utils.js?v=1";
+} from "./mcp-apps-utils.js?v=2";
 
 export { attachBridge, buildHostContext, buildSandboxAttribute, isLookupApp, partitionTurnApps };
 
-const CSS_HREF = "/plugins/mcp_apps/webui/mcp-apps.css?v=1";
+const CSS_HREF = "/plugins/mcp_apps/webui/mcp-apps.css?v=2";
 const activeBridges = new Map();
 
 function ensureStylesheet() {
