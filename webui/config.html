@@ -1,0 +1,159 @@
+<html>
+<head>
+    <title>MCP Apps</title>
+</head>
+
+<body>
+    <div x-data>
+        <template x-if="config">
+            <div>
+                <div class="section-title">MCP Apps (SEP-1865)</div>
+                <div class="section-description">
+                    Render interactive MCP App views (ui:// resources) directly inside Agent Zero chat messages in sandboxed iframes.
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Enable MCP Apps rendering</div>
+                        <div class="field-description">
+                            Automatically mount interactive views returned by MCP servers that advertise SEP-1865 UI resources.
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <label class="toggle">
+                            <input type="checkbox" x-model="config.enabled"
+                                x-init="if (config.enabled === undefined || config.enabled === null) config.enabled = true" />
+                            <span class="toggler"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Default inline height (px)</div>
+                        <div class="field-description">
+                            Initial height of interactive MCP App frames before they report their preferred size (200 to 1200).
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <input type="number" min="200" max="1200" step="20"
+                            x-init="if (config.default_inline_height === undefined || config.default_inline_height === null) config.default_inline_height = 460"
+                            x-model.number="config.default_inline_height" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Maximum inline height (px)</div>
+                        <div class="field-description">
+                            Upper height cap for inline frames before scrolling or switching to fullscreen (200 to 1600).
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <input type="number" min="200" max="1600" step="20"
+                            x-init="if (config.max_inline_height === undefined || config.max_inline_height === null) config.max_inline_height = 780"
+                            x-model.number="config.max_inline_height" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Allow external links</div>
+                        <div class="field-description">
+                            Let sandboxed MCP Apps open verified http/https links in a new browser tab.
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <label class="toggle">
+                            <input type="checkbox" x-model="config.allow_popups"
+                                x-init="if (config.allow_popups === undefined || config.allow_popups === null) config.allow_popups = true" />
+                            <span class="toggler"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Allow file downloads</div>
+                        <div class="field-description">
+                            Let MCP Apps export PNG, SVG, CSV, or document files via ui/download-file.
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <label class="toggle">
+                            <input type="checkbox" x-model="config.allow_downloads"
+                                x-init="if (config.allow_downloads === undefined || config.allow_downloads === null) config.allow_downloads = true" />
+                            <span class="toggler"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Allow apps to send chat messages</div>
+                        <div class="field-description">
+                            Off by default. When enabled, any ui/message request still requires your confirmation before posting to chat.
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <label class="toggle">
+                            <input type="checkbox" x-model="config.allow_app_messages"
+                                x-init="if (config.allow_app_messages === undefined || config.allow_app_messages === null) config.allow_app_messages = false" />
+                            <span class="toggler"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Collapse intermediate data steps</div>
+                        <div class="field-description">
+                            Group secondary lookup cards (like dataset searches) behind a compact expandable pill when a primary visual is present.
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <label class="toggle">
+                            <input type="checkbox" x-model="config.collapse_lookup_steps"
+                                x-init="if (config.collapse_lookup_steps === undefined || config.collapse_lookup_steps === null) config.collapse_lookup_steps = true" />
+                            <span class="toggler"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Animate Excalidraw sketches</div>
+                        <div class="field-description">
+                            Play a smooth live-drawing animation on newly generated Excalidraw canvases (with a Replay button in the card header).
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <label class="toggle">
+                            <input type="checkbox" x-model="config.animate_excalidraw"
+                                x-init="if (config.animate_excalidraw === undefined || config.animate_excalidraw === null) config.animate_excalidraw = true" />
+                            <span class="toggler"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <div class="field-label">
+                        <div class="field-title">Lazy-compact heavy MCP schemas</div>
+                        <div class="field-description">
+                            Optional token saver. Collapses verbose schemas for Excalidraw, Draw.io, OpenData, and PostHog on unrelated turns and expands them automatically when mentioned.
+                        </div>
+                    </div>
+                    <div class="field-control">
+                        <label class="toggle">
+                            <input type="checkbox" x-model="config.lazy_mcp_prompts"
+                                x-init="if (config.lazy_mcp_prompts === undefined || config.lazy_mcp_prompts === null) config.lazy_mcp_prompts = false" />
+                            <span class="toggler"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</body>
+
+</html>

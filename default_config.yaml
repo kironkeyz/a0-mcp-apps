@@ -1,0 +1,9 @@
+enabled: true
+default_inline_height: 460
+max_inline_height: 780
+allow_popups: true
+allow_downloads: true
+allow_app_messages: false
+collapse_lookup_steps: true
+animate_excalidraw: true
+lazy_mcp_prompts: false
